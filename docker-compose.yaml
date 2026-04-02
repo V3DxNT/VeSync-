@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./VeSync-BackEnd
+      dockerfile: Dockerfile
+      target: dev
+    container_name: vesync-backend
+    ports:
+      - "7777:7777"
+    volumes:
+      # Syncs files from your host into the container for hot-reloading
+      - ./VeSync-BackEnd:/app
+      # Prevents host node_modules from overwriting container node_modules
+      - /app/node_modules
+    env_file:
+      - ./VeSync-BackEnd/.env
+    networks:
+      - vesync-network
+
+  frontend:
+    build:
+      context: ./VeSync-FrontEnd
+      dockerfile: Dockerfile
+      target: dev
+    container_name: vesync-frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      # Syncs files from your host into the container for hot-reloading
+      - ./VeSync-FrontEnd:/app
+      # Prevents host node_modules from overwriting container node_modules
+      - /app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - vesync-network
+
+networks:
+  vesync-network:
+    driver: bridge
